@@ -310,15 +310,21 @@ export function LiquidGlassApp({ initialProps = {} }) {
                   borderColor: state.isDisabled ? 'rgba(239, 68, 68, 0.55)' : undefined
                 }}
               >
-                <span
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    background: state.isDisabled ? '#ef4444' : '#34C759',
-                    boxShadow: state.isDisabled ? '0 0 6px #ef4444' : '0 0 6px #34C759'
-                  }}
-                />
+                {!state.isDisabled && !state.isAwake ? (
+                  <span className="status-darken-dot show" aria-hidden="true">
+                    <img className="bh-system" src="black-hole-mark.png" alt="" aria-hidden="true" />
+                  </span>
+                ) : (
+                  <span
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      background: state.isDisabled ? '#ef4444' : '#34C759',
+                      boxShadow: state.isDisabled ? '0 0 6px #ef4444' : '0 0 6px #34C759'
+                    }}
+                  />
+                )}
                 <span>{state.isDisabled ? 'Disabled' : 'Active'}</span>
               </GlassButton>
 

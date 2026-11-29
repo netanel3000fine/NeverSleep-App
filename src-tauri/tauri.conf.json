@@ -8,7 +8,7 @@
   },
   "package": {
     "productName": "Never Sleep",
-    "version": "21.6.0"
+    "version": "21.7.0"
   },
   "tauri": {
     "allowlist": {
@@ -116,7 +116,7 @@
       },
       {
         "fullscreen": false,
-        "height": 540,
+        "height": 520,
         "width": 515,
         "resizable": false,
         "title": "Settings - Never Sleep",

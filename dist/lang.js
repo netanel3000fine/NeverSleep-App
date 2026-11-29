@@ -90,7 +90,7 @@ const translations = {
     "darken_method_brightness_hint": "Dims screen brightness to 0%. Best for laptops.",
     "darken_method_unsupported": "Not supported on this display",
     "darken_test": "Test",
-    
+
     "default_timer": "Default Timer",
     "stop_by_time": "Stop by time",
     "lock_pc_countdown": "Lock PC when done",
@@ -98,7 +98,7 @@ const translations = {
     "lock_warning_msg": "Locking PC in {s}s...",
     "lock_cancel": "Cancel",
     "lock_cancelled": "Lock cancelled",
-    
+
     "enable_notifications": "Enable notifications",
     "system_sounds": "Play notification sounds",
     "general_sound_title": "Default Notification Sound",
@@ -133,13 +133,13 @@ const translations = {
     "no_profiles_hint": "Click \"+ Add Profile\" above to create automated wake & sleep windows",
     "starts_in": "Starts in",
     "remove": "Remove",
-    
+
     "view_mode": "View Mode",
     "view_mode_sub": "Classic / Liquid Glass / Coffee",
     "classic_only_notice": "Locked to Classic theme by installation policy",
     "theme_color": "Theme Color",
     "language": "Language",
-    
+
     // select options
     "mode_classic": "Classic",
     "mode_liquid": "Liquid Glass",
@@ -147,7 +147,7 @@ const translations = {
     "lang_en": "English",
     "lang_he": "עברית",
     "lang_ru": "Русский",
-    
+
     // settings.html - app icon
     "app_icon": "App Icon",
     "apply_to_windows": "Apply to Windows",
@@ -164,6 +164,8 @@ const translations = {
     "tip_shutdown": "<div style=\"direction:ltr\">When timer is active, PC will sleep after time ends.</div>",
     "notify_break_title": "Break Time",
     "notify_break_body": "Take a break!",
+    "notify_darken_title": "Screen Darkening Soon",
+    "notify_darken_body": "Never Sleep will darken your screen in {sec} seconds. Move mouse or press a key to cancel.",
     "resumes_in": "Resumes in",
     "resumes_at": "Resumes at",
     "resume_btn": "Resume Keep Awake",
@@ -222,6 +224,7 @@ const translations = {
     "tray_quit_application": "Quit Application",
     "tray_toggle_sleep_prevention": "Toggle Sleep Prevention",
     "tray_open_schedule_settings": "Open Schedule Settings",
+    "tray_open_darken_settings": "Open Darken Settings",
     "tray_cleaning_mode": "Cleaning Mode",
     "tray_cleaning_mode_title": "Lock keyboard for cleaning",
     "tray_cleaning_start": "Lock",
@@ -252,7 +255,7 @@ const translations = {
     "disable_schedule_btn_short": "כבה",
     "tray_btn": "מזער למגש",
     "app_title_text": "Never Sleep",
-    
+
     "settings_title": "הגדרות",
     "category_system": "מערכת",
     "category_black_screen": "מסך שחור (החשכה)",
@@ -263,7 +266,7 @@ const translations = {
     "appearance_sub": "שפה, ערכת נושא ועיצוב",
     "notifications_sub": "התראות, צלילים ותזכורות",
     "popup_close": "סגור",
-    
+
     "autostart": "הפעל עם המחשב",
     "launch_minimized": "הפעל ממוזער",
     "launch_minimized_sub": "הפעל ממוזער למגש המערכת",
@@ -278,7 +281,7 @@ const translations = {
     "debug_logging_sub": "שמור פעילות מפורטת של האפליקציה בקובצי טקסט יומיים בשולחן העבודה",
     "uptime": "זמן ריצה",
     "uptime_sub": "מאז הפעלת האפליקציה",
-    
+
     "default_darken": "ברירת מחדל להחשכה",
     "hours": "שע׳",
     "minutes": "דק׳",
@@ -317,7 +320,7 @@ const translations = {
     "darken_method_brightness_hint": "מנמיך את בהירות המסך ל-0%. מתאים למחשבים ניידים.",
     "darken_method_unsupported": "לא נתמך בתצוגה זו",
     "darken_test": "בדיקה",
-    
+
     "default_timer": "ברירת מחדל לטיימר",
     "stop_by_time": "עצור לפי שעה",
     "lock_pc_countdown": "נעל מחשב בסיום",
@@ -325,7 +328,7 @@ const translations = {
     "lock_warning_msg": "נעילת מחשב בעוד {s} שנ׳...",
     "lock_cancel": "ביטול",
     "lock_cancelled": "נעילת מחשב בוטלה",
-    
+
     "enable_notifications": "הפעל התראות",
     "system_sounds": "שמע התראות מערכת וצלילים",
     "general_sound_title": "צליל התראה ברירת מחדל",
@@ -360,7 +363,7 @@ const translations = {
     "no_profiles_hint": "לחץ על \"+ הוסף פרופיל\" למעלה כדי לקבוע חלון זמנים",
     "starts_in": "יתחיל בעוד",
     "remove": "הסר",
-    
+
     "app_icon": "אייקון האפליקציה",
     "apply_to_windows": "החל על Windows",
 
@@ -369,14 +372,14 @@ const translations = {
     "classic_only_notice": "נעול לערכת נושא קלאסית לפי הגדרות ההתקנה",
     "theme_color": "ערכת נושא",
     "language": "שפה",
-    
+
     "mode_classic": "חסכני",
     "mode_liquid": "Liquid Glass",
     "mode_coffee": "קפה ☕",
     "lang_en": "English",
     "lang_he": "עברית",
     "lang_ru": "Русский",
-    
+
     "sleep_mode": "מצב שינה",
     "move_mouse": "הזז את העכבר כדי להעיר",
     "sleep_active_title": "מצב שינה פעיל",
@@ -388,6 +391,8 @@ const translations = {
     "tip_shutdown": "<div style=\"direction:rtl\">כשהטיימר פעיל, בסיום הזמן המחשב לא ישאר ערני.</div>",
     "notify_break_title": "זמן להפסקה",
     "notify_break_body": "קח זמן להפסקה!",
+    "notify_darken_title": "המסך יוחשך בקרוב",
+    "notify_darken_body": "Never Sleep עומד להחשיך את המסך בעוד {sec} שניות. הזז את העכבר או לחץ על מקש כדי לבטל.",
     "resumes_in": "מתחדש בעוד",
     "resumes_at": "מתחדש ב-",
     "resume_btn": "המשך שמירה על ערות",
@@ -446,6 +451,7 @@ const translations = {
     "tray_quit_application": "צא מהיישום",
     "tray_toggle_sleep_prevention": "החלף מצב מניעת שינה",
     "tray_open_schedule_settings": "פתח הגדרות לוח הזמנים",
+    "tray_open_darken_settings": "פתח הגדרות החשכה",
     "tray_cleaning_mode": "מצב ניקוי",
     "tray_cleaning_mode_title": "נעילת מקלדת לצורך ניקוי",
     "tray_cleaning_start": "נעילה",
@@ -476,7 +482,7 @@ const translations = {
     "disable_schedule_btn_short": "Отключить",
     "tray_btn": "Свернуть в трей",
     "app_title_text": "Never Sleep",
-    
+
     "settings_title": "Настройки",
     "category_system": "Система",
     "category_black_screen": "Черный экран (Затемнение)",
@@ -487,7 +493,7 @@ const translations = {
     "appearance_sub": "Язык, тема и оформление",
     "notifications_sub": "Оповещения, звуки и напоминания",
     "popup_close": "Закрыть",
-    
+
     "autostart": "Запускать с Windows",
     "launch_minimized": "Запускать свернутым",
     "launch_minimized_sub": "Запуск в свернутом виде в системный трей",
@@ -502,7 +508,7 @@ const translations = {
     "debug_logging_sub": "Сохранять подробные действия приложения в ежедневные текстовые файлы на рабочем столе",
     "uptime": "Время работы",
     "uptime_sub": "С момента запуска приложения",
-    
+
     "default_darken": "Время затемнения",
     "hours": "ч",
     "minutes": "мин",
@@ -541,7 +547,7 @@ const translations = {
     "darken_method_brightness_hint": "Снижает яркость до 0%. Подходит для ноутбуков.",
     "darken_method_unsupported": "Не поддерживается этим дисплеем",
     "darken_test": "Проверить",
-    
+
     "default_timer": "Таймер по умолчанию",
     "stop_by_time": "Остановить по времени",
     "lock_pc_countdown": "Блокировать ПК при завершении",
@@ -612,6 +618,8 @@ const translations = {
     "tip_shutdown": "<div style=\"direction:ltr\">Когда таймер активен, ПК перейдет в спящий режим по истечении времени.</div>",
     "notify_break_title": "Время перерыва",
     "notify_break_body": "Сделайте перерыв!",
+    "notify_darken_title": "Скоро затемнение экрана",
+    "notify_darken_body": "Never Sleep затемнит экран через {sec} секунд. Подвигайте мышью или нажмите клавишу для отмены.",
     "resumes_in": "Возобновится через",
     "resumes_at": "Возобновление в",
     "resume_btn": "Возобновить активность",
@@ -671,6 +679,7 @@ const translations = {
     "tray_quit_application": "Выйти из приложения",
     "tray_toggle_sleep_prevention": "Переключить предотвращение сна",
     "tray_open_schedule_settings": "Открыть настройки расписания",
+    "tray_open_darken_settings": "Открыть настройки затемнения",
     "tray_cleaning_mode": "Режим очистки",
     "tray_cleaning_mode_title": "Заблокировать клавиатуру для очистки",
     "tray_cleaning_start": "Блок",
@@ -683,15 +692,15 @@ const translations = {
 
 function applyLanguage(lang) {
   if (!translations[lang]) lang = 'en';
-  
+
   // Set text
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (translations[lang][key]) {
       if (el.tagName.toLowerCase() === 'option') {
-          el.innerText = translations[lang][key];
+        el.innerText = translations[lang][key];
       } else {
-          el.innerHTML = translations[lang][key];
+        el.innerHTML = translations[lang][key];
       }
     }
   });

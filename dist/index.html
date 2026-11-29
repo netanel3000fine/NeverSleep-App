@@ -1973,9 +1973,14 @@
 
     /* Glass Switch - High-contrast idle border and track depth */
     .lg-switch {
+      --lg-switch-travel: 15px;
       border-radius: 9999px !important;
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.32), 0 2px 6px rgba(0, 0, 0, 0.35) !important;
       transition: box-shadow 0.2s ease, background-color 0.2s ease !important;
+    }
+
+    .lg-switch-thumb {
+      left: calc(2px + var(--lg-switch-position, 0) * var(--lg-switch-travel)) !important;
     }
 
     .lg-switch-track {
@@ -5969,14 +5974,16 @@
         </button>
         <!-- Tray/Hide Button -->
         <button class="icon-btn" id="trayBtn" data-i18n-title="tray_btn" title="Minimize to tray">
-          <svg style="pointer-events: none;" width="18" height="18" viewBox="0 0 24 24" fill="var(--theme-color)"
+          <svg style="pointer-events: none;" width="18" height="18" viewBox="0 0 24 24" fill="none"
             xmlns="http://www.w3.org/2000/svg">
-            <!-- Top bar (right portion only, x=7.5→24) + full right bar; rounded top-right outer corner, rounded left cap -->
-            <path d="M7.5,3 A1.5,1.5 0 0,1 7.5,0 L22,0 Q24,0 24,2 L24,22 Q24,24 22,24 L21,24 L21,3 Z" />
-            <!-- Bottom bar (x=0→21) + partial left bar (y=13→24); rounded bottom-left outer corner, rounded top cap -->
-            <path d="M3,13 A1.5,1.5 0 0,1 0,13 L0,22 Q0,24 2,24 L21,24 L21,21 L3,21 Z" />
-            <!-- Diagonal SE arrow: shaft from upper-left, wide arrowhead pointing lower-right -->
-            <path d="M2.7,5.2 L5.3,2.8 L12.6,10.7 L14.1,9.4 L15,16 L8.5,14.5 L10,13.2 Z" />
+            <!-- Bottom-left L-bar + bottom-right corner (3px stroke, open top-left) -->
+            <path d="M1.5,13 L1.5,20.5 Q1.5,22.5 3.5,22.5 L20.5,22.5 Q22.5,22.5 22.5,20.5"
+              stroke="var(--theme-color)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Right bar + top bar bending solidly at (3.5, 1.5) down-right into the SE arrow shaft -->
+            <path d="M22.5,20.5 L22.5,3.5 Q22.5,1.5 20.5,1.5 L3.5,1.5 L13.5,11.5"
+              stroke="var(--theme-color)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Solid SE arrowhead -->
+            <path d="M16.5,14.5 L15.2,7.8 L9.8,13.2 Z" fill="var(--theme-color)" />
           </svg>
         </button>
       </div>
@@ -6490,6 +6497,7 @@
     // Runtime state
     let isSleeping = false;
     let screenDarkened = false;
+    let darkenStartedAt = 0;
     let overlayRetryCount = 0;
     let overlayRetryAt = 0;
     let overlayRetryDelayMs = 1000;
@@ -6608,6 +6616,7 @@
         window.__neverSleepDebugLog?.(`Keep-awake state changed by user (liquid-glass): screenOn=${isScreenOn}`);
         saveTogglesState();
         if (isScreenOn) {
+          if (screenDarkened) clearActiveDarken('other (liquid-glass toggle)', true);
           if (darkenTimerContainer) darkenTimerContainer.style.display = 'none';
           if (mouseIcon) mouseIcon.classList.remove('show');
           if (kbdIcon) kbdIcon.classList.remove('show');
@@ -6617,7 +6626,7 @@
           minimizeTriggered = false;
         } else {
           resetDarkenTimer();
-          screenDarkened = false;
+          clearActiveDarken('other (liquid-glass toggle)', false);
           focusTriggered = false;
           darkModeStartTime = 0;
           if (window.__TAURI__) {
@@ -6908,9 +6917,29 @@
         if (t !== lastAct) {
           const previousActivity = lastAct;
           lastAct = t;
-          if (screenDarkened || Date.now() >= darkenTargetTime - 10000) {
-            window.__neverSleepDebugLog?.(`Activity timestamp changed; previous=${previousActivity}; current=${t}; type=${type}; overlayActive=${screenDarkened}`);
+          const now = Date.now();
+          const elapsedSinceDarken = screenDarkened && darkenStartedAt > 0 ? (now - darkenStartedAt) : null;
+          if (screenDarkened || now >= darkenTargetTime - 10000) {
+            window.__neverSleepDebugLog?.(
+              `Activity timestamp changed; previous=${previousActivity}; current=${t}; type=${type}; overlayActive=${screenDarkened}` +
+              (elapsedSinceDarken !== null ? `; elapsedSinceDarken=${elapsedSinceDarken}ms` : '')
+            );
           }
+
+          if (screenDarkened && darkenStartedAt > 0 && t <= darkenStartedAt) {
+            window.__neverSleepDebugLog?.(
+              `Darken wake ignored for pre-completion activity (source=${type}; ts=${t}; darkenStartedAt=${darkenStartedAt})`
+            );
+            return;
+          }
+
+          if (screenDarkened && darkenStartedAt > 0 && (now - darkenStartedAt) < 1500 && type !== 'keyboard') {
+            window.__neverSleepDebugLog?.(
+              `Darken wake ignored during post-darken grace window (${now - darkenStartedAt}ms after darken; source=${type}; ts=${t})`
+            );
+            return;
+          }
+
           resetCountdownPulse();
 
           const mouseIcon = document.getElementById('mouseIcon');
@@ -6918,7 +6947,6 @@
           const timerMouseIcon = document.getElementById('timerMouseIcon');
           const timerKbdIcon = document.getElementById('timerKbdIcon');
           const darkenTimerEl = document.getElementById('darkenTimer');
-          const now = Date.now();
 
           if (!isScreenOn && (now - lastActivityIconAt > 1000)) {
             lastActivityIconAt = now;
@@ -6926,7 +6954,7 @@
             if (window.NeverSleepLiquidGlass) {
               window.NeverSleepLiquidGlass.triggerActivity(type === 'keyboard' ? 'keyboard' : 'mouse');
             }
-            if (type === 'mouse') {
+            if (type === 'mouse' || type === 'other') {
               if (mouseIcon) mouseIcon.classList.add('show');
               if (kbdIcon) kbdIcon.classList.remove('show');
               if (timerMouseIcon) timerMouseIcon.classList.add('show');
@@ -6952,17 +6980,22 @@
             if (darkenTimerEl) darkenTimerEl.classList.remove('hide-for-activity');
           }
 
+          const sourceLabel = type === 'other'
+            ? 'other (Windows GetLastInputInfo)'
+            : (type === 'keyboard' ? 'keyboard' : 'mouse');
+
           if (!isScreenOn && !isSleeping) {
             if (type === 'keyboard' && now - lastLoggedKeyboardActivityAt >= 1000) {
               lastLoggedKeyboardActivityAt = now;
               window.__neverSleepDebugLog?.('Darken timer reset by keyboard activity; key contents not recorded');
+            } else if (!screenDarkened && now >= darkenTargetTime - 10000) {
+              window.__neverSleepDebugLog?.(`Darken timer reset before darken by ${sourceLabel}; ts=${t}`);
             }
             resetDarkenTimer();
           }
 
           if (screenDarkened) {
-            screenDarkened = false;
-            if (window.__TAURI__) window.__TAURI__.invoke('close_screen_overlay', { method: darkenMethod, customPath: controlMyMonitorPath || null }).catch(() => { });
+            clearActiveDarken(`${sourceLabel}; ts=${t}`, true);
           }
         }
       } catch (e) { }
@@ -7347,6 +7380,21 @@
       } catch (e) { }
     }
 
+    /**
+     * Clears the active screen darken state and logs what woke/cancelled it.
+     */
+    function clearActiveDarken(reason, closeOverlay = false) {
+      if (screenDarkened) {
+        const elapsed = darkenStartedAt > 0 ? `${Date.now() - darkenStartedAt}ms` : 'unknown';
+        window.__neverSleepDebugLog?.(`Darken woken up by ${reason}; elapsedSinceDarken=${elapsed}; method=${darkenMethod}`);
+      }
+      screenDarkened = false;
+      darkenStartedAt = 0;
+      if (closeOverlay && window.__TAURI__) {
+        window.__TAURI__.invoke('close_screen_overlay', { method: darkenMethod, customPath: controlMyMonitorPath || null }).catch(() => { });
+      }
+    }
+
     function resetDarkenTimer() {
       const total = (darkenHours * 3600) + (darkenMinutes * 60);
       darkenTargetTime = Date.now() + (total * 1000);
@@ -7386,6 +7434,14 @@
         return false;
       }
       screenDarkened = true;
+      darkenStartedAt = Date.now();
+      try {
+        const latestAct = await window.__TAURI__.invoke('get_last_activity');
+        if (latestAct && latestAct[0] && latestAct[0] !== lastAct) {
+          window.__neverSleepDebugLog?.(`Synced activity baseline after overlay creation (ignored ${latestAct[1] || 'unknown'} event during transition; ts=${latestAct[0]})`);
+          lastAct = latestAct[0];
+        }
+      } catch (e) { }
       resetCountdownPulse();
       window.__neverSleepDebugLog?.(`Screen overlay created; method=${darkenMethod}`);
       overlayRetryCount = 0;
@@ -7588,7 +7644,7 @@
       }
 
       if (window.__TAURI__) window.__TAURI__.invoke('allow_sleep').catch(() => { });
-      screenDarkened = false;
+      clearActiveDarken('other (sleep mode entered)', false);
       updateSleepOverlayUI();
       updateUI();
     }
@@ -7606,7 +7662,7 @@
         : isScreenOn;
       preScheduleScreenOn = null; // clear snapshot for next cycle
       isScreenOn = restoreScreenOn;
-      screenDarkened = false;
+      clearActiveDarken('other (sleep mode exited)', false);
       if (window.__TAURI__) {
         window.__TAURI__.invoke('close_screen_overlay', { method: darkenMethod, customPath: controlMyMonitorPath || null }).catch(() => { });
         window.__TAURI__.invoke('prevent_sleep').catch(() => { });
@@ -7679,7 +7735,7 @@
         const sleepOverlay = document.getElementById('sleepOverlay');
         if (sleepOverlay) sleepOverlay.classList.remove('show');
         isScreenOn = restoreScreenOn;
-        screenDarkened = false;
+        clearActiveDarken('other (schedule disabled)', false);
         if (window.__TAURI__) {
           window.__TAURI__.invoke('close_screen_overlay', { method: darkenMethod, customPath: controlMyMonitorPath || null }).catch(() => { });
           window.__TAURI__.invoke('prevent_sleep').catch(() => { });
@@ -7822,7 +7878,6 @@
           if (rem <= 0) {
             const overlayCreated = await createOverlay();
             if (overlayCreated) {
-              notify('Screens Dark', 'Moved mouse to wake');
               darkModeStartTime = Date.now();
             }
           }
@@ -7880,7 +7935,11 @@
           const remSec = (darkenTargetTime - Date.now()) / 1000;
           if (remSec <= darkenWarningSeconds && remSec > 0 && !darkenWarningSent) {
             darkenWarningSent = true;
-            notify('Screen Darkening Soon', `Screen will darken in ${Math.round(darkenWarningSeconds)} seconds. Move mouse to stay awake.`, soundDarkenWarning);
+            const secVal = Math.round(darkenWarningSeconds);
+            const title = (translations[window.currentLang] && translations[window.currentLang].notify_darken_title) ? translations[window.currentLang].notify_darken_title : 'Screen Darkening Soon';
+            const bodyTpl = (translations[window.currentLang] && translations[window.currentLang].notify_darken_body) ? translations[window.currentLang].notify_darken_body : 'Never Sleep will darken your screen in {sec} seconds. Move mouse or press a key to cancel.';
+            const body = bodyTpl.replace('{sec}', secVal);
+            notify(title, body, soundDarkenWarning);
           }
           if (remSec > darkenWarningSeconds) darkenWarningSent = false;
         }
@@ -8164,7 +8223,7 @@
 
     if (window.__TAURI__ && window.__TAURI__.event) {
       window.__TAURI__.event.listen('darken-overlay-closed', () => {
-        screenDarkened = false;
+        clearActiveDarken('other (overlay/backend close event)', false);
         if (!isScreenOn && !isSleeping) {
           resetDarkenTimer();
         }
@@ -8213,13 +8272,14 @@
           window.__neverSleepDebugLog?.(`Keep-awake state changed from tray: screenOn=${isScreenOn}`);
           saveTogglesState();
           if (isScreenOn) {
+            if (screenDarkened) clearActiveDarken('other (tray keep_awake toggle)', true);
             const darkenTimerContainer = document.getElementById('darkenTimerContainer');
             if (darkenTimerContainer) darkenTimerContainer.style.display = 'none';
             if (!appDisabled && !disabledByBattery && window.__TAURI__) window.__TAURI__.invoke('prevent_sleep').catch(() => { });
             minimizeTriggered = false;
           } else {
+            clearActiveDarken('other (tray keep_awake toggle)', false);
             resetDarkenTimer();
-            screenDarkened = false;
             focusTriggered = false;
             darkModeStartTime = 0;
           }
@@ -8309,6 +8369,7 @@
       window.__neverSleepDebugLog?.(`Keep-awake state changed by user: screenOn=${isScreenOn}`);
       saveTogglesState();
       if (isScreenOn) {
+        if (screenDarkened) clearActiveDarken('other (manual toggle)', true);
         if (darkenTimerContainer) darkenTimerContainer.style.display = 'none';
         if (mouseIcon) mouseIcon.classList.remove('show');
         if (kbdIcon) kbdIcon.classList.remove('show');
@@ -8316,8 +8377,8 @@
         minimizeTriggered = false;
       }
       else {
+        clearActiveDarken('other (manual toggle)', false);
         resetDarkenTimer();
-        screenDarkened = false;
         focusTriggered = false;
         darkModeStartTime = 0;
         if (window.__TAURI__) { const r = await window.__TAURI__.invoke('get_last_activity'); lastAct = r[0]; initCheck = true; }
@@ -8881,9 +8942,14 @@
 
     // Cursor-following spotlight reflection
     let lastLocalMouseMoveReport = 0;
+    let lastLocalMouseX = null;
+    let lastLocalMouseY = null;
     document.addEventListener('mousemove', (e) => {
       const now = Date.now();
-      if (!isScreenOn && !isSleeping && !appDisabled && (now - lastLocalMouseMoveReport > 1000)) {
+      const hasRealMovement = lastLocalMouseX === null || lastLocalMouseY === null || e.clientX !== lastLocalMouseX || e.clientY !== lastLocalMouseY;
+      lastLocalMouseX = e.clientX;
+      lastLocalMouseY = e.clientY;
+      if (!isScreenOn && !isSleeping && !appDisabled && !screenDarkened && hasRealMovement && (now - lastLocalMouseMoveReport > 1000)) {
         lastLocalMouseMoveReport = now;
         if (window.__TAURI__) {
           window.__TAURI__.invoke('record_input_activity', { inputType: 'mouse' }).catch(() => { });

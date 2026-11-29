@@ -400,10 +400,10 @@ fn get_last_activity(state: tauri::State<'_, AppState>) -> Result<(u64, String),
     #[cfg(target_os = "windows")]
     if let Some(win_input_time) = get_windows_last_input_time() {
         if win_input_time > activity.0.saturating_add(50) {
-            // Only update the timestamp — do NOT overwrite the input type.
-            // rdev already set the correct type ("keyboard" or "mouse") via record_input_activity.
-            // GetLastInputInfo returns the latest *any* input time regardless of type.
+            // GetLastInputInfo reported newer input that rdev did not capture;
+            // attribute it accurately as "other" instead of keeping a stale mouse/keyboard label.
             activity.0 = win_input_time;
+            activity.1 = "other".to_string();
         }
     }
     Ok(activity.clone())
@@ -414,10 +414,10 @@ fn record_input_activity(
     state: tauri::State<'_, AppState>,
     input_type: String,
 ) -> Result<(), String> {
-    let normalized_type = if input_type == "mouse" {
-        "mouse"
-    } else {
-        "keyboard"
+    let normalized_type = match input_type.as_str() {
+        "mouse" => "mouse",
+        "keyboard" => "keyboard",
+        _ => "other",
     };
     let now: u64 = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -773,7 +773,12 @@ async fn close_screen_overlay(
         .unwrap_or(0);
     {
         let mut last = state.last_activity.safe_lock();
-        *last = (now, "mouse".to_string());
+        // Preserve recent explicit input attribution (e.g. "keyboard" from overlay.html)
+        if now.saturating_sub(last.0) < 2000 {
+            last.0 = now;
+        } else {
+            *last = (now, "other".to_string());
+        }
     }
     let _ = app.emit_all("darken-overlay-closed", ());
 
@@ -2231,7 +2236,7 @@ fn open_settings(app: tauri::AppHandle, section: Option<String>) {
         } else {
             let _ = window.eval("if (window.showAllSections) window.showAllSections();");
         }
-        let target_height = if is_liquid { 530.0 } else { 540.0 };
+        let target_height = if is_liquid { 530.0 } else { 520.0 };
         let size = tauri::Size::Logical(tauri::LogicalSize {
             width: 515.0,
             height: target_height,
@@ -2253,7 +2258,7 @@ fn open_settings(app: tauri::AppHandle, section: Option<String>) {
         let _ = window.set_always_on_top(false);
     } else {
         // Fallback: This should rarely happen with static window, but if it was somehow destroyed
-        let target_height = if is_liquid { 530.0 } else { 540.0 };
+        let target_height = if is_liquid { 530.0 } else { 520.0 };
         let _ = tauri::WindowBuilder::new(&app, "settings", tauri::WindowUrl::App(url_str.into()))
             .title("Settings - Never Sleep")
             .inner_size(515.0, target_height)
@@ -3397,14 +3402,14 @@ fn toggle_app_disabled(app: tauri::AppHandle) -> Result<bool, String> {
 }
 
 #[tauri::command]
-fn resize_tray_window(app: tauri::AppHandle, height: f64) {
+fn resize_tray_window(app: tauri::AppHandle, height: f64, width: Option<f64>) {
     if let Some(tray_win) = app.get_window("tray") {
         let sf = if let Some(monitor) = tray_win.primary_monitor().ok().flatten() {
             monitor.scale_factor()
         } else {
             1.0
         };
-        let (_screen_w, screen_h) = if let Some(monitor) = tray_win.primary_monitor().ok().flatten()
+        let (screen_w, screen_h) = if let Some(monitor) = tray_win.primary_monitor().ok().flatten()
         {
             let s = monitor.size();
             (s.width as f64 / sf, s.height as f64 / sf)
@@ -3413,19 +3418,22 @@ fn resize_tray_window(app: tauri::AppHandle, height: f64) {
         };
         let current_pos = tray_win.outer_position().unwrap_or_default();
         let current_size = tray_win.outer_size().unwrap_or_default();
+        let current_w = current_size.width as f64 / sf;
         let current_h = current_size.height as f64 / sf;
         let current_x = current_pos.x as f64 / sf;
         let current_y = current_pos.y as f64 / sf;
 
+        let target_w = width.unwrap_or(320.0).max(220.0).min(400.0);
         let target_h = height.max(150.0).min(500.0);
+        let new_x = current_x + (current_w - target_w);
         let new_y = current_y + (current_h - target_h);
 
         let _ = tray_win.set_size(tauri::Size::Logical(tauri::LogicalSize {
-            width: 320.0,
+            width: target_w,
             height: target_h,
         }));
         let _ = tray_win.set_position(tauri::LogicalPosition::new(
-            current_x,
+            new_x.max(8.0).min(screen_w - target_w - 8.0),
             new_y.max(8.0).min(screen_h - target_h - 8.0),
         ));
     }
@@ -3530,12 +3538,19 @@ fn main() {
         // This avoids locking the mutex on every pixel of cursor movement,
         // which was causing unnecessary CPU overhead on Windows.
         let mut last_mouse_update_ms: u64 = 0;
+        let mut last_mouse_pos: Option<(f64, f64)> = None;
 
         if let Err(error) = listen(move |event: RdevEvent| {
-            let is_mouse_move = matches!(event.event_type, EventType::MouseMove { .. });
+            // For MouseMove, ignore 0px synthetic moves (e.g. window show / toast focus)
+            // and skip high-frequency updates if less than 500ms have passed.
+            if let EventType::MouseMove { x, y } = event.event_type {
+                if let Some((px, py)) = last_mouse_pos {
+                    if (px - x).abs() < 0.5 && (py - y).abs() < 0.5 {
+                        return;
+                    }
+                }
+                last_mouse_pos = Some((x, y));
 
-            // For MouseMove, skip the update if less than 500ms have passed
-            if is_mouse_move {
                 let now_raw = SystemTime::now()
                     .duration_since(UNIX_EPOCH)
                     .unwrap_or_default()
@@ -3748,7 +3763,10 @@ fn main() {
                     } else {
                         1.0
                     };
-                    let flyout_w: f64 = 320.0;
+                    let flyout_w = tray_win
+                        .outer_size()
+                        .map(|size| size.width as f64 / sf)
+                        .unwrap_or(320.0);
                     let flyout_h = tray_win
                         .outer_size()
                         .map(|size| size.height as f64 / sf)

@@ -918,6 +918,18 @@
             border-color: #ef4444;
             color: #fca5a5;
         }
+
+        /* ===== SLIM TRAY MODE (when quick toggles are OFF) ===== */
+        body.tray-slim .header-uptime {
+            display: none !important;
+        }
+        body.tray-slim #openSettingsBtn {
+            display: none !important;
+        }
+        body.tray-slim .tray-card {
+            padding: 12px;
+            gap: 8px;
+        }
     </style>
 </head>
 
@@ -967,14 +979,17 @@
 
         <!-- Screen Darken Method -->
         <div class="darken-section" id="darkenSection">
-            <!-- Label row: visible when darken is INACTIVE -->
+            <!-- Label row: visible when darken is INACTIVE or when quick toggles are OFF -->
             <div class="section-label" id="darkenSectionLabel">
                 <span class="section-label-name"><span data-i18n="darken_method_title">Darken Method</span></span>
                 <span class="section-divider" aria-hidden="true"></span>
-                <span class="section-status" id="darkenStatus">
-                    <span class="section-status-dot inactive" id="darkenActiveDot" aria-hidden="true"></span>
-                    <span class="status-off-tag" id="darkenOffTag" data-i18n="tray_inactive">Inactive</span>
-                </span>
+                <div class="schedule-header-right" style="display:flex; align-items:center; gap:5px;">
+                    <span class="section-status" id="darkenStatus">
+                        <span class="section-status-dot inactive" id="darkenActiveDot" aria-hidden="true"></span>
+                        <span class="status-off-tag" id="darkenOffTag" data-i18n="tray_inactive">Inactive</span>
+                    </span>
+                    <span class="schedule-settings-icon" id="darkenOpenBtn" title="Open Darken Settings" data-i18n-title="tray_open_darken_settings">⚙️</span>
+                </div>
             </div>
             <!-- Compact active row: visible when darken is ACTIVE (replaces label row) -->
             <div class="darken-active-row" id="darkenSelectRow" style="display:none;">
@@ -1010,7 +1025,7 @@
             </div>
             <div class="toggle-item action-item" id="cleaningModeBtn" role="button" tabindex="0"
                 title="Lock keyboard for cleaning" data-i18n-title="tray_cleaning_mode_title">
-                <span><span aria-hidden="true">🧹</span><span data-i18n="tray_cleaning_mode">Cleaning Mode</span></span>
+                <span><span aria-hidden="true">⌨️</span><span data-i18n="tray_cleaning_mode">Cleaning Mode</span></span>
                 <span class="action-tag" data-i18n="tray_cleaning_start">Lock</span>
             </div>
         </div>
@@ -1085,11 +1100,16 @@
             }
         }
 
+        let _lastTrayWidth = null;
+
         function resizeTrayWindowToContent() {
             if (!window.__TAURI__) return;
             requestAnimationFrame(() => {
                 const card = document.getElementById('trayCard');
                 if (!card) return;
+
+                const showQuick = settings.showTrayQuickToggles !== false;
+                const targetWidth = showQuick ? 320 : 260;
 
                 const children = Array.from(card.children).filter(child => getComputedStyle(child).display !== 'none');
                 const gap = parseFloat(getComputedStyle(card).rowGap) || 0;
@@ -1103,9 +1123,10 @@
                     parseFloat(bodyStyle.paddingTop) + parseFloat(bodyStyle.paddingBottom);
                 const desiredHeight = Math.ceil(contentHeight + gapsHeight + verticalInsets);
 
-                if (_lastTrayHeight !== null && Math.abs(desiredHeight - _lastTrayHeight) < 2) return;
+                if (_lastTrayHeight !== null && Math.abs(desiredHeight - _lastTrayHeight) < 2 && _lastTrayWidth === targetWidth) return;
                 _lastTrayHeight = desiredHeight;
-                window.__TAURI__.invoke('resize_tray_window', { height: desiredHeight }).catch(() => {});
+                _lastTrayWidth = targetWidth;
+                window.__TAURI__.invoke('resize_tray_window', { height: desiredHeight, width: targetWidth }).catch(() => {});
             });
         }
 
@@ -1169,11 +1190,16 @@
             const quickBox = document.getElementById('quickTogglesBox');
             const darkenSection = document.getElementById('darkenSection');
             const darkenDivider = document.getElementById('trayDarkenDivider');
+            const showQuick = settings.showTrayQuickToggles !== false;
+            document.body.classList.toggle('tray-slim', !showQuick);
             if (quickBox) {
-                const showQuick = settings.showTrayQuickToggles !== false;
                 quickBox.style.display = showQuick ? 'flex' : 'none';
-                if (darkenSection) darkenSection.style.display = showQuick ? '' : 'none';
-                if (darkenDivider) darkenDivider.style.display = showQuick ? 'none' : 'block';
+            }
+            if (darkenSection) {
+                darkenSection.style.display = 'block';
+            }
+            if (darkenDivider) {
+                darkenDivider.style.display = 'none';
             }
 
 
@@ -1289,6 +1315,14 @@
             await hideTrayWindow();
             if (window.__TAURI__) {
                 await window.__TAURI__.invoke('open_settings', { section: 'schedule' }).catch(() => {});
+            }
+        });
+
+        // Darken Settings Link
+        document.getElementById('darkenOpenBtn')?.addEventListener('click', async () => {
+            await hideTrayWindow();
+            if (window.__TAURI__) {
+                await window.__TAURI__.invoke('open_settings', { section: 'darken' }).catch(() => {});
             }
         });
 
@@ -1421,7 +1455,12 @@
             offTag.setAttribute('data-i18n', isDarkenOff ? 'tray_inactive' : 'tray_active');
             offTag.style.display = 'inline-block';
 
-            if (isDarkenOff) {
+            const showQuick = settings.showTrayQuickToggles !== false;
+            if (!showQuick) {
+                // When quick toggles are OFF: always show the label row with settings gear button, hide method select dropdown
+                if (labelRow) labelRow.style.display = 'flex';
+                selectRow.style.display = 'none';
+            } else if (isDarkenOff) {
                 // Inactive: show the normal label row, hide the compact active row
                 if (labelRow) labelRow.style.display = 'flex';
                 selectRow.style.display = 'none';

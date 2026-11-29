@@ -29765,7 +29765,7 @@ ${source}`;
                   borderColor: state.isDisabled ? "rgba(239, 68, 68, 0.55)" : void 0
                 }
               },
-              /* @__PURE__ */ import_react8.default.createElement(
+              !state.isDisabled && !state.isAwake ? /* @__PURE__ */ import_react8.default.createElement("span", { className: "status-darken-dot show", "aria-hidden": "true" }, /* @__PURE__ */ import_react8.default.createElement("img", { className: "bh-system", src: "black-hole-mark.png", alt: "", "aria-hidden": "true" })) : /* @__PURE__ */ import_react8.default.createElement(
                 "span",
                 {
                   style: {

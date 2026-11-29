@@ -361,9 +361,14 @@
 
 /* Custom Never Sleep enhancements: High-contrast switch toggle */
 .lg-switch {
+  --lg-switch-travel: 15px;
   border-radius: 9999px !important;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.32), 0 2px 6px rgba(0, 0, 0, 0.35) !important;
   transition: box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+.lg-switch-thumb {
+  left: calc(2px + var(--lg-switch-position, 0) * var(--lg-switch-travel)) !important;
 }
 
 .lg-switch-track {

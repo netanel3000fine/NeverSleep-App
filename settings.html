@@ -735,11 +735,14 @@
         }
 
         .card-explainer-inner {
+            display: flex;
+            align-items: center;
             padding-top: 10px;
             border-top: 1px solid rgba(255, 255, 255, 0.07);
             margin-top: 10px;
             font-size: 11.5px;
             line-height: 1.55;
+            min-height: calc(3 * 1.55em + 11px);
             color: var(--text-secondary);
             pointer-events: none;
             min-width: 0;
@@ -4047,7 +4050,7 @@
                         </div>
 
                         <div class="clock-dial-container">
-                            <div class="clock-svg-wrap" id="lockScreenClockWrap" style="position:relative; cursor:crosshair;">
+                            <div class="clock-svg-wrap" id="lockScreenClockWrap" style="position:relative; cursor:default;">
                                 <!-- Dial rendered by JS -->
                                 <div class="clock-center-info">
                                     <div class="clock-center-times" id="lockScreenCenterTitle" style="font-size:13px; font-weight:700; color:var(--theme-color);">Click dial to add</div>
@@ -4357,7 +4360,7 @@
                 window.__TAURI__.invoke('set_window_effect', { effect }).catch(() => {});
                 const isLiquidGlass = (mode === 'liquid-glass');
                 window.__TAURI__.invoke('set_settings_decorations', { decorations: !isLiquidGlass }).catch(() => {});
-                const targetHeight = isLiquidGlass ? 530 : 540;
+                const targetHeight = isLiquidGlass ? 530 : 520;
                 window.__TAURI__.invoke('set_settings_height', { height: targetHeight }).catch(() => {});
             }
         }
@@ -4841,7 +4844,7 @@
                         });
                         card.classList.add('expanded');
                         pendingExpandTimer = null;
-                    }, 800);
+                    }, 400);
                 });
                 card.addEventListener('mouseleave', () => {
                     clearTimeout(pendingExpandTimer);
@@ -5509,11 +5512,11 @@
                     if (isLockScreen && typeof renderLockScreenDial === 'function') renderLockScreenDial();
                 }
 
-                // In lock_screen mode, hide the 'Lock PC when done' toggle row
+                // Only show 'Lock PC when done' toggle row in Session Timer (countdown) mode
                 const lockRow = document.getElementById('lockOnCountdownRow');
                 const lockDiv = document.getElementById('lockOnCountdownDivider');
-                if (lockRow) lockRow.style.display = isLockScreen ? 'none' : '';
-                if (lockDiv) lockDiv.style.display = isLockScreen ? 'none' : '';
+                if (lockRow) lockRow.style.display = isCountdown ? '' : 'none';
+                if (lockDiv) lockDiv.style.display = isCountdown ? '' : 'none';
 
                 // Dynamic subtitles based on mode
                 const lang = window.currentLang || 'en';
@@ -6321,16 +6324,23 @@
                 }
             }
 
-            function _lockPointerToMins(e, svgEl) {
+            function _lockPointerToDistAndMins(e, svgEl) {
                 const rect = svgEl.getBoundingClientRect();
                 const cx = rect.left + rect.width / 2;
                 const cy = rect.top + rect.height / 2;
                 const dx = e.clientX - cx;
                 const dy = e.clientY - cy;
+                const scale = 200 / rect.width;
+                const dist = Math.hypot(dx, dy) * scale;
                 const rad = Math.atan2(dy, dx);
                 const deg = ((rad * 180 / Math.PI) + 90 + 360) % 360;
                 const rawMins = (deg / 360) * 1440;
-                return (Math.round(rawMins / 5) * 5) % 1440;
+                const mins = (Math.round(rawMins / 5) * 5) % 1440;
+                return { dist, mins };
+            }
+
+            function _lockPointerToMins(e, svgEl) {
+                return _lockPointerToDistAndMins(e, svgEl).mins;
             }
 
             function _attachLockDialEvents(wrap, svgEl) {
@@ -6384,13 +6394,16 @@
                         svgEl.addEventListener('pointerup', onUp);
                         svgEl.addEventListener('pointercancel', onUp);
 
-                    } else if (ring || (!e.target.closest('.clock-knob'))) {
-                        const mins = _lockPointerToMins(e, svgEl);
-                        const newTime = minsToHHMM(mins);
-                        if (!lockScreenTimes.includes(newTime)) {
-                            lockScreenTimes.push(newTime);
-                            renderLockScreenDial();
-                            saveSettings();
+                    } else if (ring || !e.target.closest('.clock-knob')) {
+                        const { dist, mins } = _lockPointerToDistAndMins(e, svgEl);
+                        // Only add pin if clicking on the circle dial line itself (CLOCK_R = 72, ring range 58..86)
+                        if (dist >= 58 && dist <= 86) {
+                            const newTime = minsToHHMM(mins);
+                            if (!lockScreenTimes.includes(newTime)) {
+                                lockScreenTimes.push(newTime);
+                                renderLockScreenDial();
+                                saveSettings();
+                            }
                         }
                     }
                 });

@@ -29,12 +29,13 @@
   <script>
     let hasInput = false;
     let accumulatedMouseMovement = 0;
+    let mouseMoveResetTimer = null;
     let loggedIgnoredInitialMovement = false;
 
-    async function closeOverlay(inputType) {
+    async function closeOverlay(inputType, detail = '') {
       if (hasInput) return;
       hasInput = true;
-      window.__neverSleepDebugLog?.(`Screen overlay dismissed by ${inputType} input`);
+      window.__neverSleepDebugLog?.(`Screen overlay dismissed by ${inputType} input${detail ? ` (${detail})` : ''}`);
       if (window.__TAURI__) {
         try {
           await window.__TAURI__.invoke('record_input_activity', { inputType });
@@ -48,18 +49,31 @@
     }
 
     document.addEventListener('mousemove', event => {
-      accumulatedMouseMovement += Math.hypot(event.movementX || 0, event.movementY || 0);
+      const delta = Math.hypot(event.movementX || 0, event.movementY || 0);
+      if (delta === 0) {
+        if (!loggedIgnoredInitialMovement) {
+          loggedIgnoredInitialMovement = true;
+          window.__neverSleepDebugLog?.('Ignored initial overlay mouse movement; accumulated=0.0px');
+        }
+        return;
+      }
+      accumulatedMouseMovement += delta;
+      clearTimeout(mouseMoveResetTimer);
+      mouseMoveResetTimer = setTimeout(() => {
+        accumulatedMouseMovement = 0;
+      }, 400);
       if (accumulatedMouseMovement > 8) {
-        closeOverlay('mouse');
+        clearTimeout(mouseMoveResetTimer);
+        closeOverlay('mouse', `mousemove delta=${delta.toFixed(1)}px; accumulated=${accumulatedMouseMovement.toFixed(1)}px`);
       } else if (!loggedIgnoredInitialMovement) {
         loggedIgnoredInitialMovement = true;
         window.__neverSleepDebugLog?.(`Ignored initial overlay mouse movement; accumulated=${accumulatedMouseMovement.toFixed(1)}px`);
       }
     });
-    document.addEventListener('mousedown', () => closeOverlay('mouse'));
-    document.addEventListener('keydown', () => closeOverlay('keyboard'));
-    document.addEventListener('keypress', () => closeOverlay('keyboard'));
-    document.addEventListener('touchstart', () => closeOverlay('mouse'));
+    document.addEventListener('mousedown', event => closeOverlay('mouse', `mousedown button=${event.button}`));
+    document.addEventListener('keydown', () => closeOverlay('keyboard', 'keydown'));
+    document.addEventListener('keypress', () => closeOverlay('keyboard', 'keypress'));
+    document.addEventListener('touchstart', () => closeOverlay('mouse', 'touchstart'));
 
     // Force focus
     window.onload = () => {
