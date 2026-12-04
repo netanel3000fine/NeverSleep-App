@@ -15,6 +15,12 @@ use tauri::{
 #[cfg(target_os = "windows")]
 static MUTEX_HANDLE: AtomicPtr<std::ffi::c_void> = AtomicPtr::new(std::ptr::null_mut());
 
+#[cfg(target_os = "windows")]
+static RESTORE_EVENT_HANDLE: AtomicPtr<std::ffi::c_void> = AtomicPtr::new(std::ptr::null_mut());
+
+#[cfg(target_os = "windows")]
+static TRAY_REFRESH_LOCK: Mutex<()> = Mutex::new(());
+
 static MAIN_WINDOW_PINNED: AtomicBool = AtomicBool::new(false);
 
 // Global HWND storage for the Win32 darken window (isize is the raw HWND value)
@@ -2299,6 +2305,12 @@ fn restart_app(app: tauri::AppHandle) {
                 CloseHandle(handle as *mut _);
             }
         }
+        let restore_ev = RESTORE_EVENT_HANDLE.swap(std::ptr::null_mut(), Ordering::SeqCst);
+        if !restore_ev.is_null() {
+            unsafe {
+                CloseHandle(restore_ev as *mut _);
+            }
+        }
         // Small delay to ensure the OS registers the handle release
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
@@ -3453,6 +3465,49 @@ fn clear_webview_http_cache() {
     }
 }
 
+/// Destroys and rebuilds the system tray icon so Windows Explorer re-registers it
+/// after workstation unlock, Fast User Switching, or second-instance recovery.
+fn refresh_system_tray(app: &tauri::AppHandle) {
+    #[cfg(target_os = "windows")]
+    let _guard = TRAY_REFRESH_LOCK.safe_lock();
+
+    let _ = app.tray_handle().destroy();
+    match SystemTray::new().with_tooltip("Never Sleep").build(app) {
+        Ok(_) => {
+            #[cfg(target_os = "windows")]
+            {
+                let mut icon_file = "A visually striking illustration.png".to_string();
+                if let Ok(path) = get_settings_path(app.clone()) {
+                    if let Ok(content) = std::fs::read_to_string(&path) {
+                        if let Ok(json) = serde_json::from_str::<serde_json::Value>(&content) {
+                            if let Some(saved) = json
+                                .get("appIcon")
+                                .and_then(|v| v.as_str())
+                                .filter(|s| !s.is_empty())
+                            {
+                                icon_file = saved.to_string();
+                            }
+                        }
+                    }
+                }
+                let _ = set_app_icon(app.clone(), icon_file);
+            }
+            if let Some(state) = app.try_state::<AppState>() {
+                let _ = append_debug_log(app, &state, "System tray icon refreshed");
+            }
+        }
+        Err(error) => {
+            if let Some(state) = app.try_state::<AppState>() {
+                let _ = append_debug_log(
+                    app,
+                    &state,
+                    &format!("Could not refresh system tray icon: {error}"),
+                );
+            }
+        }
+    }
+}
+
 fn main() {
     // Install global crash / panic logger to write details to NeverSleep-crash.log on Desktop
     std::panic::set_hook(Box::new(|panic_info| {
@@ -3501,7 +3556,7 @@ fn main() {
 
     clear_webview_http_cache();
 
-    // Single Instance Check using WinAPI Mutex
+    // Single Instance Check (per Windows user session via Local\ mutex)
     #[cfg(target_os = "windows")]
     {
         std::env::set_var(
@@ -3513,9 +3568,15 @@ fn main() {
         use std::os::windows::ffi::OsStrExt;
         use winapi::shared::winerror::ERROR_ALREADY_EXISTS;
         use winapi::um::errhandlingapi::GetLastError;
-        use winapi::um::synchapi::CreateMutexW;
+        use winapi::um::handleapi::CloseHandle;
+        use winapi::um::synchapi::{CreateEventW, CreateMutexW, OpenEventW, SetEvent};
+        use winapi::um::winnt::EVENT_MODIFY_STATE;
 
-        let mutex_name: Vec<u16> = OsStr::new("Global\\NeverSleepTauriAppMutex")
+        let mutex_name: Vec<u16> = OsStr::new("Local\\NeverSleepTauriAppMutex")
+            .encode_wide()
+            .chain(Some(0))
+            .collect();
+        let restore_event_name: Vec<u16> = OsStr::new("Local\\NeverSleepRestoreEvent")
             .encode_wide()
             .chain(Some(0))
             .collect();
@@ -3523,9 +3584,25 @@ fn main() {
         unsafe {
             let mutex = CreateMutexW(std::ptr::null_mut(), 1, mutex_name.as_ptr());
             if GetLastError() == ERROR_ALREADY_EXISTS {
+                let existing_ev = OpenEventW(EVENT_MODIFY_STATE, 0, restore_event_name.as_ptr());
+                if !existing_ev.is_null() {
+                    SetEvent(existing_ev);
+                    CloseHandle(existing_ev);
+                }
+                if !mutex.is_null() {
+                    CloseHandle(mutex);
+                }
                 std::process::exit(0);
             }
             MUTEX_HANDLE.store(mutex as *mut _, Ordering::SeqCst);
+
+            let restore_ev = CreateEventW(
+                std::ptr::null_mut(),
+                0, // auto-reset
+                0, // initially non-signaled
+                restore_event_name.as_ptr(),
+            );
+            RESTORE_EVENT_HANDLE.store(restore_ev as *mut _, Ordering::SeqCst);
         }
     }
 
@@ -3953,6 +4030,38 @@ fn main() {
                 });
             }
 
+            // Listen for second-instance launch signals in the same user session
+            #[cfg(target_os = "windows")]
+            {
+                let app_handle = app.handle();
+                std::thread::spawn(move || {
+                    use winapi::um::synchapi::WaitForSingleObject;
+                    use winapi::um::winbase::INFINITE;
+
+                    loop {
+                        let ev_ptr = RESTORE_EVENT_HANDLE.load(Ordering::SeqCst);
+                        if ev_ptr.is_null() {
+                            break;
+                        }
+                        let wait_res = unsafe { WaitForSingleObject(ev_ptr as *mut _, INFINITE) };
+                        if wait_res != 0 || RESTORE_EVENT_HANDLE.load(Ordering::SeqCst).is_null() {
+                            break;
+                        }
+                        if let Some(state) = app_handle.try_state::<AppState>() {
+                            let _ = append_debug_log(
+                                &app_handle,
+                                &state,
+                                "Second-instance launch detected in session; restoring main window and refreshing tray icon",
+                            );
+                        }
+                        refresh_system_tray(&app_handle);
+                        if let Some(window) = app_handle.get_window("main") {
+                            restore_main_window(&window, true);
+                        }
+                    }
+                });
+            }
+
             // Background thread to continuously detect workstation lock and unlock
             // and notify frontend, immune to webview background timer throttling
             {
@@ -4009,6 +4118,17 @@ fn main() {
                             let _ = app_handle.emit_all("workstation-unlocked", now);
                             if let Some(state) = app_handle.try_state::<AppState>() {
                                 let _ = append_debug_log(&app_handle, &state, "Workstation unlock detected");
+                            }
+                            #[cfg(target_os = "windows")]
+                            {
+                                let app_for_tray = app_handle.clone();
+                                std::thread::spawn(move || {
+                                    // Allow Windows Explorer/Shell to settle after unlock or Fast User Switching
+                                    std::thread::sleep(std::time::Duration::from_millis(1500));
+                                    if !IS_WORKSTATION_LOCKED.load(std::sync::atomic::Ordering::Relaxed) {
+                                        refresh_system_tray(&app_for_tray);
+                                    }
+                                });
                             }
                         }
                     }
