@@ -262,6 +262,77 @@
             opacity: 0.18 !important;
         }
 
+        /* ===== WINDOWS ACCENT BACKGROUND TINT (Match Windows + manual foreground color) ===== */
+        body.win-accent-bg:not(.white-mode):not(.liquid-glass-mode):not(.coffee-mode) .app-container {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.30) 0%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.16) 100%),
+                        linear-gradient(145deg, #0b0f1a 0%, #111827 50%, #0f172a 100%) !important;
+        }
+        body.win-accent-bg:not(.white-mode):not(.liquid-glass-mode):not(.coffee-mode) .category-block,
+        body.win-accent-bg:not(.white-mode):not(.liquid-glass-mode):not(.coffee-mode) .popup-modal {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.18), rgba(var(--win-accent-rgb, 59, 130, 246), 0.08)),
+                        rgba(17, 24, 39, 0.86) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.30) !important;
+        }
+        body.win-accent-bg.white-mode:not(.liquid-glass-mode):not(.coffee-mode) .app-container {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.24) 0%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.13) 100%),
+                        linear-gradient(145deg, #eef2f7, #f8fafc) !important;
+        }
+        body.win-accent-bg.white-mode:not(.liquid-glass-mode):not(.coffee-mode) .category-block,
+        body.win-accent-bg.white-mode:not(.liquid-glass-mode):not(.coffee-mode) .popup-modal {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.13), rgba(var(--win-accent-rgb, 59, 130, 246), 0.06)),
+                        rgba(255, 255, 255, 0.80) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.24) !important;
+        }
+        body.win-accent-bg:not(.white-mode) .app-container.liquid-glass-mode,
+        body.win-accent-bg:not(.white-mode).liquid-glass-mode .app-container {
+            background: radial-gradient(ellipse 130% 100% at 50% -20%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.36) 0%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.18) 55%, rgba(10, 14, 22, 0.94) 100%),
+                        #0a0d14 !important;
+        }
+        body.win-accent-bg:not(.white-mode).liquid-glass-mode .category-block,
+        body.win-accent-bg:not(.white-mode) .liquid-glass-mode .category-block,
+        body.win-accent-bg:not(.white-mode).liquid-glass-mode .popup-modal,
+        body.win-accent-bg:not(.white-mode) .liquid-glass-mode .popup-modal {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.18), rgba(var(--win-accent-rgb, 59, 130, 246), 0.09)),
+                        rgba(18, 24, 38, 0.72) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.30) !important;
+        }
+        body.win-accent-bg.white-mode .app-container.liquid-glass-mode,
+        body.win-accent-bg.white-mode.liquid-glass-mode .app-container {
+            background: radial-gradient(ellipse 130% 100% at 50% -20%, rgba(255, 255, 255, 0.48) 0%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.28) 60%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.18) 100%) !important;
+        }
+        body.win-accent-bg.white-mode.liquid-glass-mode .category-block,
+        body.win-accent-bg.white-mode .liquid-glass-mode .category-block,
+        body.win-accent-bg.white-mode.liquid-glass-mode .popup-modal,
+        body.win-accent-bg.white-mode .liquid-glass-mode .popup-modal {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.15), rgba(var(--win-accent-rgb, 59, 130, 246), 0.08)),
+                        rgba(255, 255, 255, 0.68) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.26) !important;
+        }
+        body.win-accent-bg:not(.white-mode).coffee-mode .app-container,
+        body.win-accent-bg:not(.white-mode) .app-container.coffee-mode {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.28), rgba(var(--win-accent-rgb, 59, 130, 246), 0.16)),
+                        linear-gradient(145deg, #1b120c, #120b07) !important;
+        }
+        body.win-accent-bg:not(.white-mode).coffee-mode .category-block,
+        body.win-accent-bg:not(.white-mode) .category-block.coffee-mode,
+        body.win-accent-bg:not(.white-mode).coffee-mode .popup-modal {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.16), rgba(var(--win-accent-rgb, 59, 130, 246), 0.08)),
+                        rgba(28, 19, 13, 0.85) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.28) !important;
+        }
+        body.win-accent-bg.white-mode.coffee-mode .app-container,
+        body.win-accent-bg.white-mode .app-container.coffee-mode {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.22), rgba(var(--win-accent-rgb, 59, 130, 246), 0.12)),
+                        linear-gradient(145deg, #fdfaf6, #f5ece0, #f0e3cf) !important;
+        }
+        body.win-accent-bg.white-mode.coffee-mode .category-block,
+        body.win-accent-bg.white-mode .category-block.coffee-mode,
+        body.win-accent-bg.white-mode.coffee-mode .popup-modal {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.12), rgba(var(--win-accent-rgb, 59, 130, 246), 0.05)),
+                        rgba(255, 255, 255, 0.74) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.22) !important;
+        }
+
         /* ===== COFFEE BEANS (settings window, mirrored from main window) ===== */
         .coffee-beans-container {
             display: none;
@@ -1919,6 +1990,64 @@
         .color-option-white.selected {
             border-color: #0f172a;
             box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(15, 23, 42, 0.75), 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-option-windows {
+            background: linear-gradient(135deg, var(--win-bg-color, #18181b) 48%, var(--win-accent-color, #3b82f6) 52%);
+            border-color: rgba(255, 255, 255, 0.45);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            overflow: visible;
+        }
+
+        body.white-mode .color-option-windows {
+            border-color: rgba(15, 23, 42, 0.35);
+            box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.15), 0 2px 6px rgba(15, 23, 42, 0.12);
+        }
+
+        .color-option-windows.selected {
+            border-color: #ffffff;
+            box-shadow: 0 0 12px var(--win-accent-color, #3b82f6), 0 0 0 2px rgba(255, 255, 255, 0.85);
+            transform: scale(1.15);
+        }
+
+        body.white-mode .color-option-windows.selected {
+            border-color: #0f172a;
+            box-shadow: 0 0 12px var(--win-accent-color, #3b82f6), 0 0 0 2px #0f172a;
+        }
+
+        .color-option-windows > svg {
+            pointer-events: none;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+        }
+
+        .win-match-badge {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #10b981;
+            border: 1.5px solid #0b0f1a;
+            color: #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+            z-index: 2;
+        }
+
+        body.white-mode .win-match-badge {
+            border-color: #ffffff;
+        }
+
+        .color-option-windows.match-active .win-match-badge {
+            display: flex;
         }
 
         .bg-orange  { background: #f97316; }
@@ -3915,6 +4044,19 @@
                                 <polyline points="20 6 9 17 4 12"/>
                             </svg>
                         </div>
+                        <!-- Match Windows swatch: syncs both Windows app light/dark mode and accent color -->
+                        <div class="color-option color-option-windows" id="matchWindowsSwatchBtn" title="Match Windows"
+                            data-i18n-title="match_windows" data-match-windows="true">
+                            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
+                                <path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"
+                                    style="paint-order: stroke; stroke: rgba(15, 23, 42, 0.6); stroke-width: 2px; stroke-linejoin: round;"/>
+                            </svg>
+                            <span class="win-match-badge" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="8" height="8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                        </div>
                     </div>
 
                     <div class="app-icon-heading-row">
@@ -4337,6 +4479,9 @@
 
         let settings = {};
         let themeColor = '#f97316';
+        let matchWindows = false;
+        let matchWindowsCustomColor = null;
+        let windowsAccentColor = '#3b82f6';
         let isInitializing = true;
         let lockScreenTimes = [];
         let activeDarkenMethod = 'ddcci';
@@ -4394,26 +4539,65 @@
             return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : '249, 115, 22';
         }
 
-        function applyTheme(c) {
+        function applyWindowsBgTint() {
+            const tintActive = !!(matchWindows && matchWindowsCustomColor);
+            document.documentElement.style.setProperty('--win-accent-color', windowsAccentColor);
+            document.documentElement.style.setProperty('--win-accent-rgb', hexToRgb(windowsAccentColor));
+            document.body.classList.toggle('win-accent-bg', tintActive);
+        }
+
+        function syncColorSwatchSelection() {
+            const whiteActive = !matchWindows && document.body.classList.contains('white-mode');
+            document.querySelectorAll('.color-option[data-color]').forEach(o => {
+                const isSelected = matchWindows
+                    ? (!!matchWindowsCustomColor && o.dataset.color === matchWindowsCustomColor)
+                    : (o.dataset.color === themeColor);
+                o.classList.toggle('selected', isSelected);
+            });
+            const whiteSwatch = document.getElementById('whiteModeSwatchBtn');
+            if (whiteSwatch) {
+                whiteSwatch.classList.toggle('selected', whiteActive);
+                const check = whiteSwatch.querySelector('.white-mode-check');
+                if (check) check.style.display = whiteActive ? 'block' : 'none';
+            }
+            const winSwatch = document.getElementById('matchWindowsSwatchBtn');
+            if (winSwatch) {
+                winSwatch.classList.toggle('selected', !!matchWindows);
+                winSwatch.classList.toggle('match-active', !!matchWindows);
+            }
+        }
+
+        function updateMatchWindowsPreview(winTheme) {
+            if (!winTheme) return;
+            if (winTheme.accent_color) {
+                windowsAccentColor = winTheme.accent_color;
+            }
+            const winSwatch = document.getElementById('matchWindowsSwatchBtn');
+            if (winSwatch) {
+                winSwatch.style.setProperty('--win-bg-color', winTheme.is_light ? '#f8fafc' : '#18181b');
+                if (winTheme.accent_color) {
+                    winSwatch.style.setProperty('--win-accent-color', winTheme.accent_color);
+                }
+            }
+            applyWindowsBgTint();
+        }
+
+        function applyThemeVisual(c) {
             themeColor = c;
             document.documentElement.style.setProperty('--theme-color', c);
             document.documentElement.style.setProperty('--theme-color-rgb', hexToRgb(c));
             document.documentElement.style.setProperty('--theme-glow', `rgba(${hexToRgb(c)}, 0.35)`);
-            document.querySelectorAll('.color-option').forEach(o => {
-                o.classList.toggle('selected', o.dataset.color === c);
-            });
+            syncColorSwatchSelection();
             if (window.__TAURI__) window.__TAURI__.invoke('set_border_color', { color: c }).catch(() => {});
+        }
+
+        function applyTheme(c) {
+            applyThemeVisual(c);
         }
 
         function applyWhiteMode(active) {
             document.body.classList.toggle('white-mode', !!active);
-            // Sync the white mode swatch visual state
-            const swatch = document.getElementById('whiteModeSwatchBtn');
-            if (swatch) {
-                swatch.classList.toggle('selected', !!active);
-                const check = swatch.querySelector('.white-mode-check');
-                if (check) check.style.display = active ? 'block' : 'none';
-            }
+            syncColorSwatchSelection();
         }
 
         function setupToggle(id, key, defaultVal, callback) {
@@ -5154,8 +5338,42 @@
                 settings = JSON.parse(localStorage.getItem('neverSleepSettings') || '{}');
             }
 
+            matchWindows = !!settings.matchWindows;
+            matchWindowsCustomColor = (matchWindows && settings.matchWindowsCustomColor) ? settings.matchWindowsCustomColor : null;
+            if (settings.windowsAccentColor) windowsAccentColor = settings.windowsAccentColor;
             if (settings.themeColor) applyTheme(settings.themeColor);
             applyWhiteMode(!!settings.whiteMode);
+            applyWindowsBgTint();
+            if (window.__TAURI__) {
+                window.__TAURI__.invoke('get_windows_theme').then(winTheme => {
+                    updateMatchWindowsPreview(winTheme);
+                    if (matchWindows && winTheme) {
+                        settings.whiteMode = !!winTheme.is_light;
+                        settings.windowsAccentColor = winTheme.accent_color;
+                        const fgColor = matchWindowsCustomColor || winTheme.accent_color;
+                        settings.themeColor = fgColor;
+                        applyThemeVisual(fgColor);
+                        applyWhiteMode(!!winTheme.is_light);
+                        applyWindowsBgTint();
+                    }
+                }).catch(() => {});
+                if (window.__TAURI__.event) {
+                    window.__TAURI__.event.listen('windows-theme-changed', (event) => {
+                        const winTheme = event.payload;
+                        updateMatchWindowsPreview(winTheme);
+                        if (matchWindows && winTheme) {
+                            settings.whiteMode = !!winTheme.is_light;
+                            settings.windowsAccentColor = winTheme.accent_color;
+                            const fgColor = matchWindowsCustomColor || winTheme.accent_color;
+                            settings.themeColor = fgColor;
+                            applyThemeVisual(fgColor);
+                            applyWhiteMode(!!winTheme.is_light);
+                            applyWindowsBgTint();
+                            localStorage.setItem('neverSleepSettings', JSON.stringify(settings));
+                        }
+                    });
+                }
+            }
             settings.appIcon = settings.appIcon || 'A visually striking illustration.png';
             applyAppIcon(settings.appIcon, false);
             if (window.__TAURI__) {
@@ -6560,16 +6778,37 @@
         }
 
         // Theme Clicks
-        document.querySelectorAll('.color-option:not([data-white-mode])').forEach(el => {
+        document.querySelectorAll('.color-option[data-color]').forEach(el => {
             el.addEventListener('click', () => {
-                // Deactivate white mode if switching to a color
+                const clickedColor = el.dataset.color;
+                if (matchWindows) {
+                    // Keep Match Windows active: manual color takes foreground, Windows accent moves to background
+                    if (matchWindowsCustomColor === clickedColor) {
+                        // Clicking the active manual color again returns Windows accent to foreground
+                        matchWindowsCustomColor = null;
+                        themeColor = windowsAccentColor;
+                    } else {
+                        matchWindowsCustomColor = clickedColor;
+                        themeColor = clickedColor;
+                    }
+                    settings.matchWindowsCustomColor = matchWindowsCustomColor;
+                    settings.themeColor = themeColor;
+                    applyThemeVisual(themeColor);
+                    applyWindowsBgTint();
+                    syncColorSwatchSelection();
+                    saveSettings();
+                    return;
+                }
+                // Standard manual mode: deactivate white mode when picking a color
+                matchWindowsCustomColor = null;
+                settings.matchWindowsCustomColor = null;
                 const wasWhite = document.body.classList.contains('white-mode');
                 if (wasWhite) {
                     settings.whiteMode = false;
                     applyWhiteMode(false);
-                    saveSettings();
                 }
-                applyTheme(el.dataset.color);
+                applyWindowsBgTint();
+                applyTheme(clickedColor);
             });
         });
 
@@ -6577,9 +6816,51 @@
         const whiteModeSwatch = document.getElementById('whiteModeSwatchBtn');
         if (whiteModeSwatch) {
             whiteModeSwatch.addEventListener('click', () => {
+                matchWindows = false;
+                matchWindowsCustomColor = null;
+                settings.matchWindows = false;
+                settings.matchWindowsCustomColor = null;
                 const isNowActive = !document.body.classList.contains('white-mode');
                 settings.whiteMode = isNowActive;
+                applyWindowsBgTint();
                 applyWhiteMode(isNowActive);
+                saveSettings();
+            });
+        }
+
+        // Match Windows swatch click (toggles ON/OFF)
+        const matchWindowsSwatch = document.getElementById('matchWindowsSwatchBtn');
+        if (matchWindowsSwatch) {
+            matchWindowsSwatch.addEventListener('click', async () => {
+                if (matchWindows) {
+                    matchWindows = false;
+                    matchWindowsCustomColor = null;
+                    settings.matchWindows = false;
+                    settings.matchWindowsCustomColor = null;
+                    applyWindowsBgTint();
+                    syncColorSwatchSelection();
+                    saveSettings();
+                    return;
+                }
+                matchWindows = true;
+                matchWindowsCustomColor = null;
+                settings.matchWindows = true;
+                settings.matchWindowsCustomColor = null;
+                if (window.__TAURI__) {
+                    try {
+                        const winTheme = await window.__TAURI__.invoke('get_windows_theme');
+                        updateMatchWindowsPreview(winTheme);
+                        if (winTheme) {
+                            settings.whiteMode = !!winTheme.is_light;
+                            settings.windowsAccentColor = winTheme.accent_color;
+                            settings.themeColor = winTheme.accent_color;
+                            applyThemeVisual(winTheme.accent_color);
+                            applyWhiteMode(!!winTheme.is_light);
+                        }
+                    } catch (e) { }
+                }
+                applyWindowsBgTint();
+                syncColorSwatchSelection();
                 saveSettings();
             });
         }
@@ -6621,6 +6902,9 @@
                 viewMode: settings.viewMode || 'classic',
                 language: document.getElementById('languageSelect')?.value || 'en',
                 whiteMode: document.body.classList.contains('white-mode'),
+                matchWindows: !!matchWindows,
+                matchWindowsCustomColor: matchWindows ? (matchWindowsCustomColor || null) : null,
+                windowsAccentColor: windowsAccentColor || null,
                 focusOnCountdown: getToggle('focusToggle'),
                 minimizeOnDarken: getToggle('minimizeToggle'),
                 notificationsEnabled: getToggle('notificationsToggle'),

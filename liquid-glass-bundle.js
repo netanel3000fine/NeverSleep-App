@@ -29497,6 +29497,7 @@ ${source}`;
       timeLeftLabel: "Time left",
       shutdownTime: "00:00:00",
       themeColor: "#34C759",
+      winBgAccent: null,
       appIcon: "A visually striking illustration.png",
       tipStatus: "",
       tipDarken: "",
@@ -29574,6 +29575,12 @@ ${source}`;
     const textColor = isDark ? "#ffffff" : "#111113";
     const textSecondary = isDark ? "rgba(255, 255, 255, 0.65)" : "rgba(17, 17, 19, 0.60)";
     const activeAccent = state.themeColor || "#34C759";
+    const winBgRgb = (() => {
+      if (!state.winBgAccent) return null;
+      const m9 = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(state.winBgAccent);
+      return m9 ? `${parseInt(m9[1], 16)}, ${parseInt(m9[2], 16)}, ${parseInt(m9[3], 16)}` : null;
+    })();
+    const backdropBg = winBgRgb ? isDark ? `radial-gradient(ellipse 130% 100% at 50% -20%, rgba(${winBgRgb}, 0.44) 0%, rgba(${winBgRgb}, 0.22) 55%, rgba(8, 12, 20, 0.94) 100%), #080c14` : `radial-gradient(ellipse 130% 100% at 50% -20%, rgba(255,255,255,0.48) 0%, rgba(${winBgRgb}, 0.34) 60%, rgba(${winBgRgb}, 0.22) 100%)` : isDark ? "radial-gradient(ellipse 130% 100% at 50% -20%, rgba(255, 255, 255, 0.16) 0%, rgba(20, 28, 42, 0.95) 55%, #080c14 100%)" : "radial-gradient(ellipse 130% 100% at 50% -20%, rgba(255,255,255,0.55) 0%, rgba(220,230,245,0.38) 60%, rgba(185,200,220,0.28) 100%)";
     const leftTooltipHtml = state.isAwake ? state.tipStatus || "Screen won't turn off as long as app is active." : state.tipDarken || "After countdown, screen goes dark but PC stays awake.";
     const rightTooltipHtml = state.tipShutdown || "When timer is active, PC will sleep after time ends.";
     return /* @__PURE__ */ import_react8.default.createElement(
@@ -29619,7 +29626,7 @@ ${source}`;
               width: "100%",
               height: "100%",
               borderRadius: 28,
-              background: isDark ? "radial-gradient(ellipse 130% 100% at 50% -20%, rgba(255, 255, 255, 0.16) 0%, rgba(20, 28, 42, 0.95) 55%, #080c14 100%)" : "radial-gradient(ellipse 130% 100% at 50% -20%, rgba(255,255,255,0.55) 0%, rgba(220,230,245,0.38) 60%, rgba(185,200,220,0.28) 100%)",
+              background: backdropBg,
               boxShadow: isDark ? "0 16px 48px rgba(0,0,0,0.6)" : "0 16px 48px rgba(0,0,0,0.12)",
               overflow: "hidden"
             }

@@ -138,6 +138,7 @@ const translations = {
     "view_mode_sub": "Classic / Liquid Glass / Coffee",
     "classic_only_notice": "Locked to Classic theme by installation policy",
     "theme_color": "Theme Color",
+    "match_windows": "Match Windows",
     "language": "Language",
 
     // select options
@@ -371,6 +372,7 @@ const translations = {
     "view_mode_sub": "חסכני / Liquid Glass / קפה",
     "classic_only_notice": "נעול לערכת נושא קלאסית לפי הגדרות ההתקנה",
     "theme_color": "ערכת נושא",
+    "match_windows": "התאם ל-Windows",
     "language": "שפה",
 
     "mode_classic": "חסכני",
@@ -598,6 +600,7 @@ const translations = {
     "view_mode_sub": "Классический / Liquid Glass / Кофе",
     "classic_only_notice": "Заблокировано на классической теме политикой установки",
     "theme_color": "Цвет темы",
+    "match_windows": "Как в Windows",
     "language": "Язык",
 
     "mode_classic": "Классический",

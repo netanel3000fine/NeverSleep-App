@@ -2178,21 +2178,163 @@ fn summarize_settings_changes(previous: &str, current: &str) -> Option<String> {
     }
 }
 
+#[derive(serde::Serialize, Clone, PartialEq, Eq)]
+struct WindowsThemeInfo {
+    is_light: bool,
+    accent_color: String,
+}
+
+#[cfg(target_os = "windows")]
+fn abgr_dword_to_hex(val: u32) -> String {
+    let r = (val & 0xff) as u8;
+    let g = ((val >> 8) & 0xff) as u8;
+    let b = ((val >> 16) & 0xff) as u8;
+    format!("#{:02x}{:02x}{:02x}", r, g, b)
+}
+
+#[cfg(target_os = "windows")]
+fn argb_dword_to_hex(val: u32) -> String {
+    let r = ((val >> 16) & 0xff) as u8;
+    let g = ((val >> 8) & 0xff) as u8;
+    let b = (val & 0xff) as u8;
+    format!("#{:02x}{:02x}{:02x}", r, g, b)
+}
+
+/// Reads the current Windows App light/dark preference (`AppsUseLightTheme`)
+/// and system accent color (`DWM\AccentColor` with Explorer/DWM fallbacks).
+fn read_windows_theme() -> WindowsThemeInfo {
+    #[cfg(target_os = "windows")]
+    {
+        use winreg::enums::HKEY_CURRENT_USER;
+        use winreg::RegKey;
+
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        let is_light = hkcu
+            .open_subkey("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize")
+            .ok()
+            .and_then(|k| k.get_value::<u32, _>("AppsUseLightTheme").ok())
+            .map(|v| v == 1)
+            .unwrap_or(false);
+
+        let accent_color = hkcu
+            .open_subkey("Software\\Microsoft\\Windows\\DWM")
+            .ok()
+            .and_then(|k| {
+                k.get_value::<u32, _>("AccentColor")
+                    .ok()
+                    .map(abgr_dword_to_hex)
+            })
+            .or_else(|| {
+                hkcu.open_subkey("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent")
+                    .ok()
+                    .and_then(|k| {
+                        k.get_value::<u32, _>("AccentColorMenu")
+                            .ok()
+                            .map(abgr_dword_to_hex)
+                    })
+            })
+            .or_else(|| {
+                hkcu.open_subkey("Software\\Microsoft\\Windows\\DWM")
+                    .ok()
+                    .and_then(|k| {
+                        k.get_value::<u32, _>("ColorizationColor")
+                            .ok()
+                            .map(argb_dword_to_hex)
+                    })
+            })
+            .unwrap_or_else(|| "#3b82f6".to_string());
+
+        return WindowsThemeInfo {
+            is_light,
+            accent_color,
+        };
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    WindowsThemeInfo {
+        is_light: false,
+        accent_color: "#3b82f6".to_string(),
+    }
+}
+
+#[tauri::command]
+fn get_windows_theme() -> WindowsThemeInfo {
+    read_windows_theme()
+}
+
+/// Syncs `whiteMode`, `windowsAccentColor`, and (unless a custom foreground swatch
+/// is chosen) `themeColor` in settings JSON with Windows when `matchWindows` is true.
+/// Returns true if the JSON object was modified.
+fn sync_windows_theme_into_settings(json: &mut serde_json::Value, theme: &WindowsThemeInfo) -> bool {
+    if json.get("matchWindows").and_then(|v| v.as_bool()) != Some(true) {
+        return false;
+    }
+    let Some(obj) = json.as_object_mut() else {
+        return false;
+    };
+    let custom_fg = obj
+        .get("matchWindowsCustomColor")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
+    let effective_fg = custom_fg.unwrap_or_else(|| theme.accent_color.clone());
+
+    let prev_light = obj.get("whiteMode").and_then(|v| v.as_bool());
+    let prev_accent = obj.get("themeColor").and_then(|v| v.as_str()).map(str::to_string);
+    let prev_win_accent = obj
+        .get("windowsAccentColor")
+        .and_then(|v| v.as_str())
+        .map(str::to_string);
+
+    let changed = prev_light != Some(theme.is_light)
+        || prev_accent.as_deref() != Some(effective_fg.as_str())
+        || prev_win_accent.as_deref() != Some(theme.accent_color.as_str());
+
+    obj.insert("whiteMode".to_string(), serde_json::Value::Bool(theme.is_light));
+    obj.insert(
+        "windowsAccentColor".to_string(),
+        serde_json::Value::String(theme.accent_color.clone()),
+    );
+    obj.insert(
+        "themeColor".to_string(),
+        serde_json::Value::String(effective_fg),
+    );
+    changed
+}
+
 #[tauri::command]
 fn load_settings(app: tauri::AppHandle) -> Result<String, String> {
-    let path = get_settings_path(app)?;
+    let path = get_settings_path(app.clone())?;
     if path.exists() {
-        let content = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-        if is_classic_only() {
-            if let Ok(mut json) = serde_json::from_str::<serde_json::Value>(&content) {
+        let content = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+        if let Ok(mut json) = serde_json::from_str::<serde_json::Value>(&content) {
+            let mut modified = false;
+            if is_classic_only() {
                 if let Some(obj) = json.as_object_mut() {
-                    obj.insert(
-                        "viewMode".to_string(),
-                        serde_json::Value::String("classic".to_string()),
-                    );
-                    if let Ok(updated) = serde_json::to_string(&json) {
-                        return Ok(updated);
+                    if obj.get("viewMode").and_then(|v| v.as_str()) != Some("classic") {
+                        obj.insert(
+                            "viewMode".to_string(),
+                            serde_json::Value::String("classic".to_string()),
+                        );
+                        modified = true;
                     }
+                }
+            }
+            let win_theme = read_windows_theme();
+            if sync_windows_theme_into_settings(&mut json, &win_theme) {
+                if let Ok(updated) = serde_json::to_string(&json) {
+                    let _ = std::fs::write(&path, &updated);
+                    let border_hex = json
+                        .get("themeColor")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or(&win_theme.accent_color)
+                        .to_string();
+                    set_border_color(app, border_hex);
+                    return Ok(updated);
+                }
+            } else if modified {
+                if let Ok(updated) = serde_json::to_string(&json) {
+                    return Ok(updated);
                 }
             }
         }
@@ -3816,7 +3958,8 @@ fn main() {
             toggle_app_disabled,
             resize_tray_window,
             start_cleaning_mode,
-            stop_cleaning_mode
+            stop_cleaning_mode,
+            get_windows_theme
         ])
         .system_tray(SystemTray::new().with_tooltip("Never Sleep"))
         .on_system_tray_event(|app, event| match event {
@@ -4129,6 +4272,42 @@ fn main() {
                                         refresh_system_tray(&app_for_tray);
                                     }
                                 });
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Background thread to watch Windows Light/Dark app mode and Accent color changes
+            #[cfg(target_os = "windows")]
+            {
+                let app_handle = app.handle();
+                std::thread::spawn(move || {
+                    let mut last_theme = read_windows_theme();
+                    loop {
+                        std::thread::sleep(std::time::Duration::from_millis(1500));
+                        let current = read_windows_theme();
+                        if current != last_theme {
+                            last_theme = current.clone();
+                            let _ = app_handle.emit_all("windows-theme-changed", &current);
+
+                            if let Ok(path) = get_settings_path(app_handle.clone()) {
+                                if let Ok(content) = std::fs::read_to_string(&path) {
+                                    if let Ok(mut json) = serde_json::from_str::<serde_json::Value>(&content) {
+                                        if sync_windows_theme_into_settings(&mut json, &current) {
+                                            if let Ok(updated) = serde_json::to_string(&json) {
+                                                let _ = std::fs::write(&path, &updated);
+                                                let border_hex = json
+                                                    .get("themeColor")
+                                                    .and_then(|v| v.as_str())
+                                                    .unwrap_or(&current.accent_color)
+                                                    .to_string();
+                                                set_border_color(app_handle.clone(), border_hex);
+                                                let _ = app_handle.emit_all("settings-updated", updated);
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

@@ -309,6 +309,71 @@
             --surface-border: rgba(0, 0, 0, 0.08);
         }
 
+        /* ===== WINDOWS ACCENT BACKGROUND TINT (Match Windows + manual foreground color) ===== */
+        body.win-accent-bg:not(.white-mode):not(.liquid-glass-mode):not(.coffee-mode) .tray-card {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.30), rgba(var(--win-accent-rgb, 59, 130, 246), 0.16)),
+                        rgba(15, 23, 42, 0.94) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.32) !important;
+        }
+        body.win-accent-bg:not(.white-mode):not(.liquid-glass-mode):not(.coffee-mode) .tray-beak {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.24), rgba(var(--win-accent-rgb, 59, 130, 246), 0.16)),
+                        rgba(15, 23, 42, 0.94) !important;
+            border-right-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.32) !important;
+            border-bottom-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.32) !important;
+        }
+        body.win-accent-bg.white-mode:not(.liquid-glass-mode):not(.coffee-mode) .tray-card {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.24), rgba(var(--win-accent-rgb, 59, 130, 246), 0.12)),
+                        rgba(255, 255, 255, 0.94) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.28) !important;
+        }
+        body.win-accent-bg.white-mode:not(.liquid-glass-mode):not(.coffee-mode) .tray-beak {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.18), rgba(var(--win-accent-rgb, 59, 130, 246), 0.12)),
+                        rgba(255, 255, 255, 0.94) !important;
+            border-right-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.28) !important;
+            border-bottom-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.28) !important;
+        }
+        body.win-accent-bg:not(.white-mode).liquid-glass-mode .tray-card {
+            background: radial-gradient(ellipse 130% 100% at 50% -20%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.36) 0%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.18) 55%, #0a0d14 100%) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.34) !important;
+        }
+        body.win-accent-bg:not(.white-mode).liquid-glass-mode .tray-beak {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.22), rgba(var(--win-accent-rgb, 59, 130, 246), 0.14)), #0a0d14 !important;
+            border-right-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.34) !important;
+            border-bottom-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.34) !important;
+        }
+        body.win-accent-bg.white-mode.liquid-glass-mode .tray-card {
+            background: radial-gradient(ellipse 130% 100% at 50% -20%, rgba(255, 255, 255, 0.94) 0%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.26) 60%, rgba(var(--win-accent-rgb, 59, 130, 246), 0.18) 100%),
+                        #e2e8f0 !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.32) !important;
+        }
+        body.win-accent-bg.white-mode.liquid-glass-mode .tray-beak {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.22), rgba(var(--win-accent-rgb, 59, 130, 246), 0.16)), #e2e8f0 !important;
+            border-right-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.32) !important;
+            border-bottom-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.32) !important;
+        }
+        body.win-accent-bg:not(.white-mode).coffee-mode .tray-card {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.28), rgba(var(--win-accent-rgb, 59, 130, 246), 0.15)),
+                        rgba(28, 20, 16, 0.94) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.30) !important;
+        }
+        body.win-accent-bg:not(.white-mode).coffee-mode .tray-beak {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.22), rgba(var(--win-accent-rgb, 59, 130, 246), 0.14)),
+                        rgba(28, 20, 16, 0.94) !important;
+            border-right-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.30) !important;
+            border-bottom-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.30) !important;
+        }
+        body.win-accent-bg.white-mode.coffee-mode .tray-card {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.22), rgba(var(--win-accent-rgb, 59, 130, 246), 0.11)),
+                        rgba(253, 250, 246, 0.95) !important;
+            border-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.26) !important;
+        }
+        body.win-accent-bg.white-mode.coffee-mode .tray-beak {
+            background: linear-gradient(145deg, rgba(var(--win-accent-rgb, 59, 130, 246), 0.18), rgba(var(--win-accent-rgb, 59, 130, 246), 0.11)),
+                        rgba(253, 250, 246, 0.95) !important;
+            border-right-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.26) !important;
+            border-bottom-color: rgba(var(--win-accent-rgb, 59, 130, 246), 0.26) !important;
+        }
+
         /* ===== HEADER ROW ===== */
         .header-row {
             display: flex;
@@ -1140,12 +1205,19 @@
             document.documentElement.style.setProperty('--theme-color', c);
             document.documentElement.style.setProperty('--theme-color-rgb', hexToRgb(c));
 
-            document.body.classList.remove('liquid-glass-mode', 'coffee-mode', 'classic-mode', 'white-mode');
+            document.body.classList.remove('liquid-glass-mode', 'coffee-mode', 'classic-mode', 'white-mode', 'win-accent-bg');
             if (settings.whiteMode) document.body.classList.add('white-mode');
 
             if (mode === 'liquid-glass') document.body.classList.add('liquid-glass-mode');
             else if (mode === 'coffee') document.body.classList.add('coffee-mode');
             else document.body.classList.add('classic-mode');
+
+            if (settings.matchWindows && settings.matchWindowsCustomColor) {
+                const winAccent = settings.windowsAccentColor || '#3b82f6';
+                document.documentElement.style.setProperty('--win-accent-color', winAccent);
+                document.documentElement.style.setProperty('--win-accent-rgb', hexToRgb(winAccent));
+                document.body.classList.add('win-accent-bg');
+            }
 
             // Apply / clear native Windows DWM Acrylic blur
             if (window.__TAURI__) {
@@ -1154,6 +1226,15 @@
             }
         }
 
+
+        function applyWindowsThemeToTray(winTheme) {
+            if (!settings.matchWindows || !winTheme) return;
+            settings.whiteMode = !!winTheme.is_light;
+            settings.windowsAccentColor = winTheme.accent_color;
+            settings.themeColor = settings.matchWindowsCustomColor || winTheme.accent_color;
+            const mode = window._trayClassicOnly ? 'classic' : settings.viewMode;
+            applyTheme(settings.themeColor, mode);
+        }
 
         function syncFromStorage() {
             try {
@@ -1164,14 +1245,18 @@
 
             trayLanguage = translations[settings.language] ? settings.language : 'en';
             applyLanguage(trayLanguage);
-            applyTheme(settings.themeColor, settings.viewMode);
+            applyTheme(settings.themeColor, window._trayClassicOnly ? 'classic' : settings.viewMode);
             updateTrayAppIcon(settings.appIcon);
 
-            // Enforce Classic-Only install policy
+            // Enforce Classic-Only install policy and sync live Windows theme if enabled
             if (window.__TAURI__) {
                 window.__TAURI__.invoke('is_classic_only').then(classicOnly => {
+                    window._trayClassicOnly = !!classicOnly;
                     if (classicOnly) applyTheme(settings.themeColor, 'classic');
                 }).catch(() => {});
+                if (settings.matchWindows) {
+                    window.__TAURI__.invoke('get_windows_theme').then(applyWindowsThemeToTray).catch(() => {});
+                }
             }
 
             // Sync Darken Method
@@ -1692,8 +1777,17 @@
 
         if (window.__TAURI__ && window.__TAURI__.event) {
             window.__TAURI__.event.listen('settings-updated', (event) => {
+                try {
+                    const payload = typeof event.payload === 'string' ? JSON.parse(event.payload) : event.payload;
+                    if (payload && typeof payload === 'object') {
+                        localStorage.setItem('neverSleepSettings', JSON.stringify(payload));
+                    }
+                } catch (e) { }
                 syncFromStorage();
                 syncAutostartToggle();
+            });
+            window.__TAURI__.event.listen('windows-theme-changed', (event) => {
+                applyWindowsThemeToTray(event.payload);
             });
         }
 
